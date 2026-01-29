@@ -3,7 +3,7 @@ from mimetypes import init
 
 from pyray import *
 
-speed = 3
+speed = 100
 cell_width = 5
 cell_height = 5
 row_cells = 200
@@ -12,22 +12,34 @@ window_width = cell_width * row_cells
 window_height = cell_height * col_cells
 frames = 0
 generations = 0
+lives = 0
 initial_cells = []
 for c in range(col_cells):
     initial_cells.append([])
     for r in range(row_cells):
-        initial_cells[c].append(1 if random.random() > 0.75 else 0)
+        initial_cells[c].append(1 if random.random() > 0.9 else 0)
 
 
 def init():
     global frames, generations, initial_cells
     frames = 0
     generations = 0
+    lives = 0
     initial_cells = []
     for c in range(col_cells):
         initial_cells.append([])
         for r in range(row_cells):
             initial_cells[c].append(1 if random.random() > 0.75 else 0)
+    count_lives(initial_cells)
+
+
+def count_lives(cells):
+    global lives
+    lives = 0
+    for row in cells:
+        for cell in row:
+            if cell:
+                lives += 1
 
 
 def next_generation(cells):
@@ -56,9 +68,10 @@ def next_generation(cells):
             elif cell and neighbors > 3:
                 new_cells[c].append(0)
             elif not cell and neighbors == 3:
-                new_cells[c].append(cell)
+                new_cells[c].append(1)
             else:
                 new_cells[c].append(0)
+    count_lives(new_cells)
     return new_cells
 
 
@@ -86,12 +99,13 @@ def main():
             current_cells = initial_cells
         begin_drawing()
         clear_background(RAYWHITE)
-        if frames % int(60 / speed) == 0:
+        if frames % int(100 / speed) == 0:
             current_cells = next_generation(current_cells)
             generations += 1
         draw_cells(current_cells)
         frames += 1
         draw_text(f"Generation: {generations}", 10, 10, 32, BLACK)
+        draw_text(f"Lives: {lives}", 10, 52, 32, BLACK)
         end_drawing()
     close_window()
 

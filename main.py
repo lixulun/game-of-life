@@ -3,7 +3,8 @@ from mimetypes import init
 
 from pyray import *
 
-speed = 100
+# generations per second
+speed = 15
 cell_width = 5
 cell_height = 5
 row_cells = 200
@@ -17,7 +18,7 @@ initial_cells = []
 for c in range(col_cells):
     initial_cells.append([])
     for r in range(row_cells):
-        initial_cells[c].append(1 if random.random() > 0.9 else 0)
+        initial_cells[c].append(1 if random.random() > 0.75 else 0)
 
 
 def init():
@@ -98,14 +99,17 @@ def main():
             init()
             current_cells = initial_cells
         begin_drawing()
+        real_fps = get_fps()
+        frames_per_generation = int(real_fps / speed)
         clear_background(RAYWHITE)
-        if frames % int(100 / speed) == 0:
+        if frames_per_generation > 0 and frames % frames_per_generation == 0:
             current_cells = next_generation(current_cells)
             generations += 1
         draw_cells(current_cells)
         frames += 1
         draw_text(f"Generation: {generations}", 10, 10, 32, BLACK)
         draw_text(f"Lives: {lives}", 10, 52, 32, BLACK)
+        draw_text(f"FPS: {get_fps()}", 10, 94, 32, BLACK)
         end_drawing()
     close_window()
 

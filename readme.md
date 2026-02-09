@@ -1,3 +1,6 @@
 # Game of life
 
-Implemented in python. Press *r* to restart
+*Game of life* implemented in different languages.
+
+- python
+
